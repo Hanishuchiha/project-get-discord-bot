@@ -68,17 +68,17 @@ def build_request_panel_embed(
             "1️⃣ Click **Request a Custom Build** below and enter your project, **budget ($)**, and **timeline (days)**.\n"
             "2️⃣ A **private `order-xxxx` ticket** opens immediately—visible **only to you and Founder**.\n"
             "3️⃣ Your brief is posted **anonymously** to `📋・dev-job-board` for `@Verified Dev` builders.\n"
-            "4️⃣ Developers send **silent bids** (price, days, & 85/15 split) privately into your ticket.\n"
+            "4️⃣ Developers send **silent bids** (price & timeline) privately into your ticket.\n"
             "5️⃣ Accept a bid to **grant only that winning dev** access to talk in your ticket."
         ),
         inline=False,
     )
     embed.add_field(
-        name="Whop Escrow & 85/15 Revenue Split",
+        name="Whop Escrow & Checkout Delivery",
         value=(
             "• **Pre-Payment Live Proof:** Inspect a live URL, video, or locked Preview Call before paying.\n"
-            f"• **Checkout-Locked Delivery ({provider_text}):** Final files unlock automatically on **Whop**.\n"
-            "• **Transparent Split:** `@Verified Dev` keeps **85%** (15% server fee); `@Founder` solo builds keep **100%**."
+            f"• **Checkout-Locked Delivery ({provider_text}):** Final files unlock automatically on **Whop**, "
+            "which handles payment processing, platform fees, and any applicable affiliate attribution."
         ),
         inline=False,
     )
@@ -99,7 +99,7 @@ def build_job_board_embed(order: OrderRecord, *, closed_label: Optional[str] = N
     embed.add_field(name="Target Budget", value=order.budget_text, inline=True)
     embed.add_field(name="Deadline", value=order.deadline, inline=True)
     embed.set_footer(
-        text="Client identity is hidden • Submit a silent bid privately into their ticket (85% Dev / 15% Server Fee)"
+        text="Client identity is hidden • Submit a silent bid privately into their ticket (settled via Whop)"
     )
     return embed
 
@@ -112,16 +112,7 @@ def build_bid_card_embed(
     is_founder_solo: bool,
 ) -> discord.Embed:
     """Build the private silent-bid embed delivered inside the client's order ticket."""
-    split = calculate_order_split(bid.bid_cents, founder_solo=is_founder_solo)
-    split_summary = (
-        f"**{format_usd(split.dev_payout_cents)}** to Founder (100% solo build)"
-        if split.is_founder_solo
-        else (
-            f"**{format_usd(split.dev_payout_cents)}** to Dev (85%) • "
-            f"**{format_usd(split.platform_fee_cents)}** Server/Finder Fee (15%)"
-        )
-    )
-
+    _ = is_founder_solo
     embed = discord.Embed(
         title=f"💼 New Silent Bid #{bid.bid_id} • {order.order_code.upper()}",
         description=f"**Builder:** {dev_mention}\n\n**Technical Approach / Pitch:**\n{bid.pitch}",
@@ -129,7 +120,11 @@ def build_bid_card_embed(
     )
     embed.add_field(name="Quoted Total", value=format_usd(bid.bid_cents), inline=True)
     embed.add_field(name="Estimated Timeline", value=bid.timeline, inline=True)
-    embed.add_field(name="Revenue Split Breakdown", value=split_summary, inline=False)
+    embed.add_field(
+        name="Settlement",
+        value="Checkout-locked via **Whop** (Whop handles platform fees & any affiliate attribution).",
+        inline=False,
+    )
     embed.set_footer(text=f"Bid #{bid.bid_id} • Private to this ticket")
     return embed
 
@@ -335,14 +330,6 @@ class AcceptBidButton(
 
         # Post locked agreement inside ticket
         if isinstance(ticket_channel, discord.TextChannel):
-            split_line = (
-                f"**{format_usd(updated_order.dev_payout_cents or 0)}** to Founder (100% solo)"
-                if updated_order.is_founder_solo
-                else (
-                    f"**{format_usd(updated_order.dev_payout_cents or 0)}** to Dev (85%) • "
-                    f"**{format_usd(updated_order.platform_fee_cents or 0)}** Server Fee (15%)"
-                )
-            )
             lock_embed = discord.Embed(
                 title=f"🤝 Bid Accepted • {updated_order.order_code.upper()} Locked In!",
                 description=(
@@ -357,7 +344,11 @@ class AcceptBidButton(
                 inline=True,
             )
             lock_embed.add_field(name="Timeline", value=bid.timeline, inline=True)
-            lock_embed.add_field(name="Revenue Split", value=split_line, inline=False)
+            lock_embed.add_field(
+                name="Settlement",
+                value="Processed via **Whop** (checkout-locked delivery, platform fees & any affiliate attribution handled automatically).",
+                inline=False,
+            )
             lock_embed.add_field(
                 name="Next Milestone (Dual-Protection)",
                 value=(
@@ -627,15 +618,9 @@ class SilentBidModal(discord.ui.Modal, title="Submit Silent Bid"):
             view=bid_view,
         )
 
-        split = calculate_order_split(bid.bid_cents, founder_solo=founder_solo)
-        payout_note = (
-            f"100% net ({format_usd(split.dev_payout_cents)})"
-            if split.is_founder_solo
-            else f"85% net ({format_usd(split.dev_payout_cents)}) after 15% server fee ({format_usd(split.platform_fee_cents)})"
-        )
         await safe_respond(
             interaction,
-            f"✅ Your silent bid (**{format_usd(bid.bid_cents)}** | {payout_note}) was sent privately to the client's ticket for `{order.order_code}`.",
+            f"✅ Your silent bid (**{format_usd(bid.bid_cents)}** | settled via **Whop**) was sent privately to the client's ticket for `{order.order_code}`.",
         )
 
 

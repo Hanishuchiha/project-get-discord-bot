@@ -52,11 +52,11 @@ def build_apply_panel_embed(brand_name: str = BRAND_NAME) -> discord.Embed:
         color=COLOR_EMERALD,
     )
     embed.add_field(
-        name="Verified Dev Perks (Whop & 85/15 Split)",
+        name="Verified Dev Perks (Whop Settlement)",
         value=(
             f"• Access private `#{CH_DEV_JOB_BOARD}` & submit **silent bids** on client orders\n"
             f"• Showcase past projects in `#{CH_DEV_PORTFOLIOS}`\n"
-            "• Keep **85%** of every claimed custom build (**15%** server/finder fee; settled via **Whop**)\n"
+            "• Get paid via **Whop** (Whop handles checkout-locked delivery, platform fees & affiliate attribution)\n"
             "• Present live demos on `🎙️ Product Showcase Stage` or private Preview Rooms"
         ),
         inline=False,
@@ -128,16 +128,7 @@ def build_completed_order_embed(
     embed.add_field(name="Settlement", value=checkout_platform, inline=True)
 
     if order.agreed_price_cents:
-        split_label = (
-            f"{format_usd(order.agreed_price_cents)} (100% Founder Solo)"
-            if order.is_founder_solo
-            else (
-                f"{format_usd(order.agreed_price_cents)} "
-                f"(85% Dev: {format_usd(order.dev_payout_cents or 0)} | "
-                f"15% Fee: {format_usd(order.platform_fee_cents or 0)})"
-            )
-        )
-        embed.add_field(name="Verified Total & Split", value=split_label, inline=False)
+        embed.add_field(name="Verified Order Total", value=format_usd(order.agreed_price_cents), inline=False)
 
     if has_vouch:
         embed.add_field(name="Client Rating", value=stars, inline=True)
