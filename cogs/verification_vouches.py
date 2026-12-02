@@ -52,12 +52,12 @@ def build_apply_panel_embed(brand_name: str = BRAND_NAME) -> discord.Embed:
         color=COLOR_EMERALD,
     )
     embed.add_field(
-        name="Verified Dev Perks",
+        name="Verified Dev Perks (Whop & 85/15 Split)",
         value=(
             f"• Access private `#{CH_DEV_JOB_BOARD}` & submit **silent bids** on client orders\n"
             f"• Showcase past projects in `#{CH_DEV_PORTFOLIOS}`\n"
-            "• Keep **85%** of every claimed custom build (transparent 15% server/finder fee)\n"
-            "• Present demos live on `🎙️ Product Showcase Stage`"
+            "• Keep **85%** of every claimed custom build (**15%** server/finder fee; settled via **Whop**)\n"
+            "• Present live demos on `🎙️ Product Showcase Stage` or private Preview Rooms"
         ),
         inline=False,
     )

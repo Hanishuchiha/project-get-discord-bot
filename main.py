@@ -149,7 +149,10 @@ class OverworldBot(commands.Bot):
 
         temp_vc_cog = self.get_cog("TempVoiceCog")
         if isinstance(temp_vc_cog, TempVoiceCog):
-            await temp_vc_cog.cleanup_orphaned_rooms()
+            try:
+                await temp_vc_cog.cleanup_orphaned_rooms()
+            except Exception as exc:
+                logger.warning("Orphaned temp VC cleanup skipped: %s", exc)
 
         # Auto-seed interactive panels on first boot if configured channels exist
         target_guilds = (
@@ -157,6 +160,7 @@ class OverworldBot(commands.Bot):
             if self.settings.guild_id
             else list(self.guilds)
         )
+        logger.info("Reconciling panels for %d target guild(s).", len(target_guilds))
         for guild in target_guilds:
             await self._ensure_guild_panels(guild)
 
@@ -165,6 +169,7 @@ class OverworldBot(commands.Bot):
         if isinstance(onboarding, OnboardingCog):
             try:
                 await onboarding.ensure_native_onboarding(guild, force_update=False)
+                logger.info("Verified native Server Onboarding in %s.", guild.name)
             except Exception as exc:
                 logger.warning("Native onboarding auto-setup skipped in %s: %s", guild.name, exc)
 
@@ -174,7 +179,8 @@ class OverworldBot(commands.Bot):
         for cog in (builds, verify):
             if isinstance(cog, (TicketsBiddingCog, VerificationVouchesCog)):
                 try:
-                    await cog.ensure_panel(guild, force_repost=False)
+                    msg = await cog.ensure_panel(guild, force_repost=False)
+                    logger.info("Ensured panel for %s in #%s (msg %s).", cog.__cog_name__, msg.channel.name, msg.id)
                 except Exception as exc:
                     logger.warning("Panel auto-setup skipped for %s in %s: %s", cog.__cog_name__, guild.name, exc)
 

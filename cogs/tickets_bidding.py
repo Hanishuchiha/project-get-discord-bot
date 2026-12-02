@@ -52,28 +52,37 @@ def build_request_panel_embed(
     brand_name: str = BRAND_NAME,
 ) -> discord.Embed:
     """Create the persistent #request-a-build panel embed."""
-    provider_text = ", ".join(providers) if providers else "Official Checkout"
+    provider_text = ", ".join(providers) if providers else "Whop Checkout"
     embed = discord.Embed(
         title="🛠️ Request a Custom Build",
         description=(
-            "Commission custom Minecraft plugins, full-stack web/Flutter apps, AI/n8n automations, "
-            f"or 3D/Unreal assets from vetted **{brand_name}** builders."
+            "Post your custom build brief with your **exact budget ($) and timeline (days)**—we'll "
+            "connect you privately with vetted `@Verified Dev` builders on **"
+            f"{brand_name}**."
         ),
         color=COLOR_BLUE,
     )
     embed.add_field(
-        name="How It Works (Zero Public Spam)",
+        name="How It Works (Private & Zero Spam)",
         value=(
-            "1️⃣ Click **Request a Custom Build** below and fill out your scope.\n"
-            "2️⃣ A private `order-xxxx` ticket opens for you automatically.\n"
-            "3️⃣ Your brief is posted **anonymously** to `📋・dev-job-board`.\n"
-            "4️⃣ `@Verified Dev` builders submit **silent bids** directly into your ticket.\n"
-            "5️⃣ Inspect **live proof** before paying via checkout-locked delivery "
-            f"({provider_text})."
+            "1️⃣ Click **Request a Custom Build** below and enter your project, **budget ($)**, and **timeline (days)**.\n"
+            "2️⃣ A **private `order-xxxx` ticket** opens immediately—visible **only to you and Founder**.\n"
+            "3️⃣ Your brief is posted **anonymously** to `📋・dev-job-board` for `@Verified Dev` builders.\n"
+            "4️⃣ Developers send **silent bids** (price, days, & 85/15 split) privately into your ticket.\n"
+            "5️⃣ Accept a bid to **grant only that winning dev** access to talk in your ticket."
         ),
         inline=False,
     )
-    embed.set_footer(text=f"{brand_name} • Dual-Protection Protocol")
+    embed.add_field(
+        name="Whop Escrow & 85/15 Revenue Split",
+        value=(
+            "• **Pre-Payment Live Proof:** Inspect a live URL, video, or locked Preview Call before paying.\n"
+            f"• **Checkout-Locked Delivery ({provider_text}):** Final files unlock automatically on **Whop**.\n"
+            "• **Transparent Split:** `@Verified Dev` keeps **85%** (15% server fee); `@Founder` solo builds keep **100%**."
+        ),
+        inline=False,
+    )
+    embed.set_footer(text=f"{brand_name} • Whop Dual-Protection Protocol")
     return embed
 
 
