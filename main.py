@@ -165,24 +165,27 @@ class OverworldBot(commands.Bot):
             await self._ensure_guild_panels(guild)
 
     async def _ensure_guild_panels(self, guild: discord.Guild) -> None:
-        onboarding = self.get_cog("OnboardingCog")
-        if isinstance(onboarding, OnboardingCog):
-            try:
-                await onboarding.ensure_native_onboarding(guild, force_update=False)
-                logger.info("Verified native Server Onboarding in %s.", guild.name)
-            except Exception as exc:
-                logger.warning("Native onboarding auto-setup skipped in %s: %s", guild.name, exc)
-
         builds = self.get_cog("TicketsBiddingCog")
         verify = self.get_cog("VerificationVouchesCog")
 
         for cog in (builds, verify):
             if isinstance(cog, (TicketsBiddingCog, VerificationVouchesCog)):
                 try:
-                    msg = await cog.ensure_panel(guild, force_repost=False)
+                    msg = await asyncio.wait_for(cog.ensure_panel(guild, force_repost=False), timeout=15.0)
                     logger.info("Ensured panel for %s in #%s (msg %s).", cog.__cog_name__, msg.channel.name, msg.id)
                 except Exception as exc:
                     logger.warning("Panel auto-setup skipped for %s in %s: %s", cog.__cog_name__, guild.name, exc)
+
+        onboarding = self.get_cog("OnboardingCog")
+        if isinstance(onboarding, OnboardingCog):
+            try:
+                await asyncio.wait_for(
+                    onboarding.ensure_native_onboarding(guild, force_update=False),
+                    timeout=10.0,
+                )
+                logger.info("Verified native Server Onboarding in %s.", guild.name)
+            except Exception as exc:
+                logger.warning("Native onboarding auto-setup skipped in %s: %s", guild.name, exc)
 
     async def on_app_command_error(
         self,
